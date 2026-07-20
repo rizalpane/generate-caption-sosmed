@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SosmedCaption Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            950: '#0c0a09'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Desain kustom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #44403c;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 transition-colors duration-300 font-sans min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-xl text-white transform translate-y-20 opacity-0 transition-all duration-300">
+        <span id="toast-icon"></span>
+        <span id="toast-text" class="text-sm font-medium"></span>
+    </div>
+
+    <div id="modal-confirm" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-4 hidden">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-sm w-full shadow-2xl p-6">
+            <div class="flex items-center gap-3 text-amber-500 mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 id="confirm-title" class="font-bold text-base text-stone-900 dark:text-stone-100">Konfirmasi</h3>
+            </div>
+            <p id="confirm-message" class="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mb-4"></p>
+            <div class="flex justify-end gap-2">
+                <button id="btn-confirm-cancel" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-xs font-bold rounded-lg transition-colors">Batal</button>
+                <button id="btn-confirm-action" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-800 backdrop-blur px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center gap-2.5">
+                <div class="bg-emerald-600 dark:bg-emerald-500 text-white p-2 rounded-xl shadow-md shadow-emerald-500/10">
+                    <i data-lucide="sparkles" class="w-5 h-5 animate-pulse"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-400 bg-clip-text text-transparent">
+                            SosmedCaption Pro
+                        </h1>
+                        <span class="flex items-center gap-1 text-[10px] bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-full font-semibold">
+                            <i data-lucide="cloud-lightning" class="w-3 h-3 animate-bounce"></i> Cloud Connected
+                        </span>
+                    </div>
+                    <p class="text-[10px] uppercase font-bold text-stone-500 dark:text-stone-400 tracking-widest leading-none mt-1">
+                        Optimasi Formula 17-Point Checklist
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-use-test-data" class="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold rounded-lg shadow transition-all duration-150">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Gunakan Data Uji</span>
+                </button>
+
+                <button id="theme-toggle" class="p-2 text-stone-600 hover:text-emerald-600 dark:text-stone-300 dark:hover:text-emerald-400 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-lg transition-colors">
+                    <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <div id="db-info-bar" class="bg-emerald-50 dark:bg-emerald-950/20 border-b border-emerald-100 dark:border-emerald-900/40 text-[11px] text-emerald-800 dark:text-emerald-400 px-4 py-2 hidden">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-1.5">
+            <span class="flex items-center gap-1 font-medium">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i> Database Terhubung: Cloud Firestore
+            </span>
+            <span class="flex items-center gap-1 font-mono text-[10px]">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i> UID: <span id="db-uid"></span>
+            </span>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- KOLOM KIRI: Manajemen Template & Form Dinamis -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Card 1: Daftar Template -->
+            <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="book-open" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                        <h2 class="font-bold text-sm text-stone-800 dark:text-stone-100">Daftar Template</h2>
+                    </div>
+                    <button id="btn-new-template" class="flex items-center gap-1 text-[11px] font-semibold px-2 py-1 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-lg transition-colors">
+                        <i data-lucide="plus" class="w-3 h-3"></i>
+                        <span>Baru</span>
+                    </button>
+                </div>
+
+                <!-- Grid List Template -->
+                <div id="template-list" class="grid grid-cols-1 gap-2 max-h-[140px] overflow-y-auto pr-1">
+                    <!-- Template items dimuat lewat JS -->
+                </div>
+            </div>
+
+            <!-- Card 2: Form Input Dinamis -->
+            <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm flex-1 flex flex-col">
+                <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-stone-100 dark:border-stone-800">
+                    <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                    <div>
+                        <h2 class="font-bold text-sm text-stone-800 dark:text-stone-100">Atribut Caption</h2>
+                        <p class="text-[10px] text-stone-400 dark:text-stone-500">Lengkapi variabel untuk mengotomasi formula</p>
+                    </div>
+                </div>
+
+                <!-- Container Form Dinamis -->
+                <div class="space-y-3.5 flex-1 overflow-y-auto pr-1 max-h-[480px]">
+                    <div id="dynamic-form-fields" class="space-y-3.5">
+                        <!-- Kolom isian form dimuat dinamis -->
+                    </div>
+
+                    <!-- Area Koleksi Hashtag Dinamis -->
+                    <div class="border-t border-stone-100 dark:border-stone-800 pt-3 mt-3">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-[10px] font-extrabold text-stone-700 dark:text-stone-300 uppercase tracking-wider flex items-center gap-1">
+                                <i data-lucide="tag" class="w-3.5 h-3.5 text-emerald-600"></i> Pustaka Hashtag
+                            </label>
+                            <button id="btn-manage-hashtags" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 transition-colors">
+                                Kelola Koleksi
+                            </button>
+                        </div>
+
+                        <div id="hashtag-selector-box" class="flex flex-wrap gap-1 max-h-[80px] overflow-y-auto pr-1">
+                            <!-- Hashtag dimuat lewat JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Pratinjau Caption Media Sosial -->
+            <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm flex flex-col">
+                
+                <!-- Tab Selector Platform -->
+                <div class="grid grid-cols-3 gap-1 mb-3.5 bg-stone-100 dark:bg-stone-950 p-1 rounded-xl">
+                    <button id="btn-platform-instagram" class="flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-stone-800 text-pink-600 dark:text-pink-400 shadow-sm">
+                        <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                        <span>Instagram</span>
+                    </button>
+                    <button id="btn-platform-tiktok" class="flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-500 hover:text-stone-800 dark:hover:text-stone-300">
+                        <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                        <span>TikTok</span>
+                    </button>
+                    <button id="btn-platform-facebook" class="flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-500 hover:text-stone-800 dark:hover:text-stone-300">
+                        <i data-lucide="facebook" class="w-3.5 h-3.5"></i>
+                        <span>Facebook</span>
+                    </button>
+                </div>
+
+                <!-- Action Toolbar -->
+                <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-100 dark:border-stone-800">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="share2" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                        <h3 class="font-extrabold text-xs text-stone-800 dark:text-stone-200">Pratinjau Instan</h3>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-copy" class="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold rounded-lg transition-all shadow-sm">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin</span>
+                        </button>
+                        <button id="btn-download" class="flex items-center gap-1 px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 active:scale-95 text-stone-700 dark:text-stone-200 text-xs font-semibold rounded-lg transition-all" title="Unduh sebagai file .txt">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Unduh TXT</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PLATFORM MOCKUP PREVIEW RENDERING -->
+                <div class="bg-stone-100 dark:bg-stone-950 p-3 rounded-2xl border border-stone-200 dark:border-stone-800">
+                    
+                    <!-- Instagram View Mockup -->
+                    <div id="mockup-instagram" class="bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden flex flex-col">
+                        <div class="flex items-center justify-between p-2.5 border-b border-stone-100 dark:border-stone-800">
+                          <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 via-red-500 to-yellow-500 p-[1.5px]">
+                              <div class="w-full h-full bg-white dark:bg-stone-900 rounded-full flex items-center justify-center text-[9px] font-extrabold text-stone-800 dark:text-white">
+                                SP
+                              </div>
+                            </div>
+                            <div>
+                              <p class="text-[11px] font-bold text-stone-900 dark:text-stone-100">sppg_pangkalan_mansyur3</p>
+                              <p class="text-[8px] text-stone-400 leading-none">Jl Eka Nusa III No 11</p>
+                            </div>
+                          </div>
+                          <span class="text-xs font-bold text-stone-400">•••</span>
+                        </div>
+
+                        <div class="bg-emerald-50 dark:bg-emerald-950/20 aspect-video flex flex-col items-center justify-center border-b border-stone-100 dark:border-stone-800 p-4 text-center">
+                          <div class="bg-white/80 dark:bg-stone-900/85 backdrop-blur px-3 py-2 rounded-xl shadow-sm max-w-[85%] border border-emerald-100 dark:border-emerald-900">
+                            <span class="text-xs font-bold text-emerald-800 dark:text-emerald-400 tracking-wider uppercase block mb-1">
+                              🍱 Menu Makan Gratis Bergizi
+                            </span>
+                            <p id="ig-canvas-menu" class="text-[10px] font-medium text-stone-500 leading-snug">
+                              Nasi Putih, Sup Bakso Ayam, Tempe Orek...
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="flex justify-between items-center px-3 py-2">
+                          <div class="flex items-center gap-3 text-stone-700 dark:text-stone-300">
+                            <i data-lucide="instagram" class="w-4 h-4 text-pink-500"></i>
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                          </div>
+                          <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        </div>
+
+                        <div class="px-3 pb-3">
+                          <p class="text-[10px] font-semibold text-stone-800 dark:text-stone-200 mb-1">1,432 Likes</p>
+                          <div class="text-[11px] text-stone-800 dark:text-stone-200 whitespace-pre-wrap font-mono leading-relaxed max-h-[160px] overflow-y-auto bg-stone-50 dark:bg-stone-950 p-2.5 rounded-lg border border-stone-200/50 dark:border-stone-800/50">
+                            <span class="font-bold text-stone-900 dark:text-white mr-1.5">sppg_pangkalan_mansyur3</span><span id="preview-text-instagram"></span>
+                          </div>
+                        </div>
+                    </div>
+
+                    <!-- TikTok View Mockup (Hidden by default) -->
+                    <div id="mockup-tiktok" class="bg-stone-900 text-white rounded-xl shadow-sm overflow-hidden relative flex flex-col h-[320px] hidden">
+                        <div class="absolute inset-0 bg-gradient-to-b from-stone-900/50 via-emerald-900/20 to-black/90 flex flex-col justify-end p-3 z-0">
+                          <div class="max-w-[85%] z-10 mb-2">
+                            <p class="text-xs font-bold mb-1">@sppg_pangkalan_mansyur3</p>
+                            <div class="bg-black/40 backdrop-blur-sm p-2 rounded-lg border border-white/10">
+                              <div id="preview-text-tiktok" class="text-[10px] text-stone-200 line-clamp-4 overflow-y-auto font-mono whitespace-pre-wrap max-h-[90px]"></div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 text-[9px] text-stone-300 font-medium z-10">
+                            <span class="animate-spin text-emerald-400 text-xs">🎵</span>
+                            <span>Sound Asli - SPPG Pangkalan Mansyur 3</span>
+                          </div>
+                        </div>
+
+                        <div class="absolute right-2.5 bottom-12 flex flex-col items-center gap-3.5 z-10 text-white">
+                          <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-white border border-rose-500 flex items-center justify-center text-xs text-black font-extrabold shadow">SP</div>
+                            <span class="text-[9px] mt-0.5">12.5k</span>
+                          </div>
+                          <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-stone-800/60 flex items-center justify-center text-red-500 shadow"><i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i></div>
+                            <span class="text-[9px] mt-0.5">3,450</span>
+                          </div>
+                          <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-stone-800/60 flex items-center justify-center text-white shadow"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></div>
+                            <span class="text-[9px] mt-0.5">232</span>
+                          </div>
+                          <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full bg-stone-800/60 flex items-center justify-center text-amber-400 shadow"><i data-lucide="bookmark" class="w-3.5 h-3.5"></i></div>
+                            <span class="text-[9px] mt-0.5">1,210</span>
+                          </div>
+                        </div>
+                    </div>
+
+                    <!-- Facebook View Mockup (Hidden by default) -->
+                    <div id="mockup-facebook" class="bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800 shadow-sm overflow-hidden flex flex-col hidden">
+                        <div class="flex items-center gap-2.5 p-3">
+                          <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white font-extrabold text-xs">SP</div>
+                          <div>
+                            <div class="flex items-center gap-1">
+                              <p class="text-xs font-bold text-stone-800 dark:text-stone-200 leading-none">SPPG Pangkalan Mansyur 3</p>
+                              <span class="text-blue-500 text-[10px]">🌐</span>
+                            </div>
+                            <p class="text-[9px] text-stone-400 mt-0.5">Sponsor • Hari ini pukul 11:32</p>
+                          </div>
+                        </div>
+
+                        <div class="px-3 pb-2">
+                          <div id="preview-text-facebook" class="text-xs text-stone-800 dark:text-stone-200 whitespace-pre-wrap font-sans leading-relaxed max-h-[140px] overflow-y-auto bg-stone-50 dark:bg-stone-950 p-2.5 rounded-lg border border-stone-200/50 dark:border-stone-800/50"></div>
+                        </div>
+
+                        <div class="bg-stone-50 dark:bg-stone-950 border-t border-b border-stone-100 dark:border-stone-800 p-2 flex justify-between items-center">
+                          <div class="p-1 pl-2">
+                            <p class="text-[9px] uppercase tracking-wider text-stone-400 font-bold">SPPG.KEMENKES.GO.ID</p>
+                            <p class="text-xs font-bold text-stone-800 dark:text-stone-200">Program Penyaluran Gizi Emas Teratur</p>
+                          </div>
+                          <button class="bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-stone-700 dark:text-stone-200 font-bold text-[10px] px-3 py-1.5 rounded-md transition-colors whitespace-nowrap">Selengkapnya</button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-0.5 border-t border-stone-100 dark:border-stone-800 text-center py-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-semibold">
+                          <div class="hover:bg-stone-50 dark:hover:bg-stone-800 py-1 rounded cursor-pointer transition-colors flex items-center justify-center gap-1">👍 <span>Suka</span></div>
+                          <div class="hover:bg-stone-50 dark:hover:bg-stone-800 py-1 rounded cursor-pointer transition-colors flex items-center justify-center gap-1">💬 <span>Komentar</span></div>
+                          <div class="hover:bg-stone-50 dark:hover:bg-stone-800 py-1 rounded cursor-pointer transition-colors flex items-center justify-center gap-1">↗️ <span>Bagikan</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Karakter Limit Meter -->
+                    <div class="mt-3 flex justify-between items-center text-[10px] text-stone-400 dark:text-stone-500 font-semibold">
+                      <span>Panjang Karakter: <span id="char-count">0</span></span>
+                      <span>Maks: <span id="char-max">2,200</span></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Panel Riwayat Pembuatan -->
+            <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm flex flex-col max-h-[180px]">
+              <div class="flex justify-between items-center mb-2 pb-1.5 border-b border-stone-100 dark:border-stone-800">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="history" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                  <h3 class="font-bold text-xs text-stone-800 dark:text-stone-100">Riwayat Cloud</h3>
+                </div>
+                <button id="btn-clear-history" class="text-[9px] font-extrabold text-rose-500 hover:text-rose-600 transition-colors uppercase tracking-wider hidden">
+                  Hapus Semua
+                </button>
+              </div>
+
+              <div id="history-container" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+                <!-- Riwayat dimuat dinamis -->
+              </div>
+            </div>
+
+        </section>
+
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 shadow-sm flex flex-col flex-1">
+              
+              <div class="flex border-b border-stone-100 dark:border-stone-800 pb-2 mb-3">
+                <button id="tab-audit" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-extrabold rounded-lg transition-colors bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                  <span>Quality Audit</span>
+                </button>
+                <button id="tab-ai" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-extrabold rounded-lg transition-colors text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 relative">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                  <span>AI Smart Optimizer</span>
+                  <span class="absolute -top-1 -right-1 flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                </button>
+              </div>
+
+              <!-- VIEW 1: QUALITY AUDIT PANEL -->
+              <div id="panel-audit" class="flex-1 flex flex-col">
+                  
+                  <!-- Gauge Nilai Kesehatan Caption -->
+                  <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl p-4 text-center shadow-sm mb-4">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-100">Kesehatan Formula Caption</p>
+                    <div class="my-2 flex items-baseline justify-center gap-0.5">
+                      <span id="score-val" class="text-4xl font-black">0</span>
+                      <span class="text-sm font-semibold text-emerald-100">/100</span>
+                    </div>
+                    <div class="w-full bg-emerald-800/60 rounded-full h-2 mt-2">
+                      <div id="score-bar" class="bg-white h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="score-desc" class="text-[10px] text-emerald-100/90 mt-2 italic">
+                      Gunakan panduan audit di bawah atau gunakan AI untuk memoles secara instan!
+                    </p>
+                  </div>
+
+                  <!-- Checklist Detail -->
+                  <div id="audit-checklist-items" class="flex-1 overflow-y-auto space-y-3 pr-1 max-h-[380px]">
+                      <!-- Indikator Audit dimuat lewat JS -->
+                  </div>
+
+              </div>
+
+              <!-- VIEW 2: AI OPTIMIZER PANEL (Hidden by default) -->
+              <div id="panel-ai" class="flex-1 flex flex-col justify-between hidden">
+                  
+                  <div class="space-y-4">
+                    <div class="bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 p-3 rounded-xl text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                      💡 <strong>Cara Kerja:</strong> AI memeriksa draf caption, lalu menyusunnya kembali secara otomatis berdasarkan format formula <strong>Hook → Value → CTA → Hashtag</strong> agar optimal!
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                      <label class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1">
+                        <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i> Sesuaikan Gaya AI (Opsional)
+                      </label>
+                      <textarea id="ai-custom-prompt" rows="4" placeholder="Contoh: Buat nadanya lebih bersemangat, tambahkan edukasi pentingnya menu porsi seimbang, atau buat CTA mengajak save postingan." class="text-xs p-2.5 bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-none font-sans"></textarea>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-stone-100 dark:border-stone-800 mt-4">
+                    <button id="btn-ai-optimize" type="button" class="w-full flex items-center justify-center gap-2 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:from-stone-300 disabled:to-stone-400 dark:disabled:from-stone-800 dark:disabled:to-stone-900 text-white font-bold text-xs rounded-xl shadow transition-all duration-150">
+                      <i data-lucide="sparkles" class="w-4 h-4 animate-pulse"></i>
+                      <span id="ai-btn-text">Mulai Optimasi AI Sekarang</span>
+                    </button>
+                    <p id="ai-warning-text" class="text-[9px] text-center text-rose-500 mt-1.5 font-semibold hidden">
+                      * Isi draf caption atau klik 'Gunakan Data Uji' terlebih dahulu.
+                    </p>
+                  </div>
+
+              </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="modal-template" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md w-full shadow-2xl p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 id="modal-template-title" class="font-bold text-lg text-stone-900 dark:text-stone-100">Buat Template Baru</h3>
+              <button id="btn-close-template-modal" class="p-1 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full text-stone-400">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <form id="form-template" class="space-y-4">
+              <div class="flex flex-col gap-1">
+                <label class="text-xs font-bold uppercase tracking-wide text-stone-500 dark:text-stone-400">Nama Template</label>
+                <input id="new-template-name" type="text" required placeholder="Contoh: 🥦 Kampanye Makan Bergizi" class="text-sm px-3.5 py-2 bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label class="text-xs font-bold uppercase tracking-wide text-stone-500 dark:text-stone-400">Konten Template</label>
+                <textarea id="new-template-content" rows="8" required placeholder="Gunakan {{placeholder}} untuk membuat isian dinamis otomatis.&#10;&#10;Contoh:&#10;🍽️ MENU HARI INI | {{tanggal}}&#10;Lokasi: {{lokasi}}&#10;&#10;Menu:&#10;{{menu}}&#10;&#10;{{hashtag}}" class="text-sm px-3.5 py-2 bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-none font-mono text-xs leading-relaxed"></textarea>
+                <p class="text-[10px] text-stone-400 dark:text-stone-500">
+                  💡 Gunakan <code class="text-emerald-600 dark:text-emerald-400 font-bold">{{menu}}</code> untuk membuat form penambahan baris menu, dan <code class="text-emerald-600 dark:text-emerald-400 font-bold">{{hashtag}}</code> untuk pemilih hashtag global.
+                </p>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btn-cancel-template" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-xs font-bold rounded-lg transition-colors">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors">Simpan Template</button>
+              </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-hashtags" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md w-full shadow-2xl p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-lg text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                <i data-lucide="tag" class="w-5 h-5 text-emerald-600"></i> Kelola Pustaka Hashtag
+              </h3>
+              <button id="btn-close-hashtag-modal" class="p-1 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-full text-stone-400">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <!-- Form Tambah Hashtag -->
+            <form id="form-add-hashtag" class="flex gap-2 mb-4">
+              <input id="new-hashtag-input" type="text" required placeholder="Contoh: #HidupSehat" class="flex-1 text-sm px-3.5 py-1.5 bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500">
+              <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors">Tambah</button>
+            </form>
+
+            <p class="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider mb-2">Daftar Hashtag Aktif</p>
+            
+            <div id="hashtag-manage-list" class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
+              <!-- Hashtags global dimuat di sini -->
+            </div>
+
+            <div class="flex justify-end pt-4 mt-2 border-t border-stone-100 dark:border-stone-800">
+              <button id="btn-close-manage-hashtags" class="px-4 py-2 bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-bold rounded-lg">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-center text-xs text-stone-400 mt-auto">
+        <p>&copy; 2026 SosmedCaption Pro - Dibuat untuk Indonesia Sehat & Bergizi.</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // --- KONFIGURASI GLOBAL ---
+        const STORAGE_KEYS = {
+            DARK_MODE: 'caption_dark_mode',
+            TEMPLATES: 'caption_templates',
+            HASHTAGS: 'hashtag_collection',
+            HISTORY: 'caption_history'
+        };
+
+        const getTodayIndonesian = () => {
+            const days = ['MINGGU', 'SENIN', 'SELASA', 'RABU', 'KAMIS', 'JUMAT', 'SABTU'];
+            const months = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+            const today = new Date();
+            return `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+        };
+
+        const FIELD_DEFAULTS = {
+            tanggal: getTodayIndonesian(),
+            lokasi: 'Jl Eka Nusa III No 11',
+            organisasi: 'SPPG Pangkalan Mansyur 3',
+            kutipan: 'Gizi yang baik hari ini adalah investasi bagi generasi Indonesia yang sehat, cerdas, dan berdaya saing di masa depan.',
+            fakta_kesehatan: 'Kurangnya pemenuhan gizi seimbang dapat mempengaruhi konsentrasi belajar anak di sekolah.',
+            tips_kesehatan: 'Pilihlah piring makan dengan porsi setengah sayur & buah, seperempat karbohidrat, dan seperempat lauk pauk.',
+            topik: 'Generasi Emas 2045',
+            nama_acara: 'Sosialisasi Gizi Sehat Terpadu'
+        };
+
+        const DEFAULT_HASHTAGS = [
+            '#MakanGratisBergizi', '#BadanGiziNasional', '#SPPG', '#IndonesiaSehat', 
+            '#GenerasiEmas2045', '#GiziSeimbang', '#MakanBergiziGratis'
+        ];
+
+        const DEFAULT_TEMPLATES = [
+            {
+                id: 'tpl-menu-bergizi',
+                name: '🍱 Menu Makan Bergizi',
+                content: `🍽️ [HOOK] MENU MAKAN GRATIS BERGIZI | {{tanggal}}\n\n📍 DI MANA KITA HARI INI?\n{{lokasi}} bersama {{organisasi}} kembali melaksanakan distribusi Menu Makan Gratis Bergizi sebagai bentuk komitmen dalam mendukung pemenuhan gizi peserta didik sesuai pedoman Badan Gizi Nasional.\n\n🍱 MENU NUTRISI HARI INI:\n{{menu}}\n\n💡 VALUE & MANFAAT:\nSetiap menu disusun berdasarkan prinsip B2SA (Beragam, Bergizi, Seimbang, dan Aman) untuk membantu memenuhi kebutuhan energi, protein, vitamin, dan mineral bagi tumbuh kembang anak.\n\n✨ "{{kutipan}}"\n\n👉 Mari dukung peningkatan gizi anak-anak Indonesia untuk masa depan gemilang! Komen pendapatmu tentang menu hari ini ya!\n\n{{hashtag}}`,
+                isDefault: true
+            },
+            {
+                id: 'tpl-acara-social',
+                name: '🤝 Acara Sosial Peduli Gizi',
+                content: `📢 [HOOK] AKSI PEDULI SESAMA: {{nama_acara}}\n\nHalo Teman Baik! Kami mengundang Anda untuk bergabung dalam gerakan "{{nama_acara}}" yang akan dilaksanakan pada:\n📆 Tanggal: {{tanggal}}\n📍 Lokasi: {{lokasi}}\n\n💡 PROGRAM KITA:\nKegiatan ini diinisiasi oleh {{organisasi}} dengan tujuan memberikan kontribusi langsung bagi lingkungan dan kesehatan masyarakat sekitar.\n\n💪 Mengapa ini penting? Karena pemenuhan gizi yang merata adalah kunci kemajuan bangsa kita!\n\n👉 Klik link di bio kami untuk mendaftar sebagai relawan atau hubungi admin via DM sekarang juga!\n\n{{hashtag}}`,
+                isDefault: true
+            },
+            {
+                id: 'tpl-kampanye-kesehatan',
+                name: '💡 Kampanye Pola Hidup Sehat',
+                content: `🌱 [HOOK] PENTINGNYA GIZI SEIMBANG UNTUK MASA DEPAN!\n\nTahukah Kamu? {{fakta_kesehatan}}\n\nUntuk mewujudkan {{topik}}, penting bagi kita mengonsumsi makanan yang bernilai gizi tinggi secara konsisten. Yuk ikuti tips berikut:\n📌 {{tips_kesehatan}}\n\nAyo dukung generasi sehat berprestasi mulai hari ini dengan menjaga piring makan kita! 🥦🍽️\n\n👉 Jangan lupa SAVE postingan ini untuk contekan porsi makan sehatmu, dan SHARE ke teman terdekatmu!\n\n{{hashtag}}`,
+                isDefault: true
+            }
+        ];
+
+        const TEST_DATA = {
+            templateId: 'tpl-menu-bergizi',
+            fields: {
+                tanggal: 'JUMAT, 17 JULI 2026',
+                lokasi: 'SPPG Pangkalan Mansyur III',
+                organisasi: 'Yayasan Atifa Maju Mandiri',
+                menu: ['Nasi Putih', 'Sup Bakso Ayam', 'Tempe Orek', 'Semangka Kuning', 'Susu Sekolah'],
+                kutipan: 'Gizi yang baik hari ini adalah investasi bagi generasi Indonesia yang sehat, cerdas, dan berdaya saing di masa depan.'
+            },
+            hashtags: ['#MakanGratisBergizi', '#BadanGiziNasional', '#SPPG', '#IndonesiaSehat', '#GenerasiEmas2045', '#GiziSeimbang', '#MakanBergiziGratis']
+        };
+
+        // --- MANAGEMENT STATE ---
+        const state = {
+            user: null,
+            templates: [],
+            activeTemplateId: 'tpl-menu-bergizi',
+            history: [],
+            hashtags: [],
+            activePlatform: 'instagram',
+            formInputs: {},
+            selectedHashtags: [],
+            isDarkMode: false,
+            activeAuditTab: 'audit',
+            editingTemplate: null,
+            aiLoading: false,
+            isFirebaseActive: false
+        };
+
+        // Firebase References
+        let db, auth, appId;
+
+        const showConfirm = (title, message, onConfirm, actionText = 'Hapus', isDangerous = true) => {
+            const modal = document.getElementById('modal-confirm');
+            const titleEl = document.getElementById('confirm-title');
+            const messageEl = document.getElementById('confirm-message');
+            const actionBtn = document.getElementById('btn-confirm-action');
+            const cancelBtn = document.getElementById('btn-confirm-cancel');
+
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            actionBtn.textContent = actionText;
+
+            if (isDangerous) {
+                actionBtn.className = "px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors";
+            } else {
+                actionBtn.className = "px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors";
+            }
+
+            modal.classList.remove('hidden');
+
+            const handleCancel = () => {
+                modal.classList.add('hidden');
+                cleanup();
+            };
+
+            const handleConfirm = () => {
+                modal.classList.add('hidden');
+                onConfirm();
+                cleanup();
+            };
+
+            const cleanup = () => {
+                actionBtn.removeEventListener('click', handleConfirm);
+                cancelBtn.removeEventListener('click', handleCancel);
+            };
+
+            actionBtn.addEventListener('click', handleConfirm);
+            cancelBtn.addEventListener('click', handleCancel);
+        };
+
+        // --- STREAMING_CHUNK: Menginisialisasi Firebase Firestore secara Offline-safe ---
+        const initFirebase = async () => {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                    
+                    // Gunakan inisialisasi model compat
+                    firebase.initializeApp(firebaseConfig);
+                    auth = firebase.auth();
+                    db = firebase.firestore();
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await auth.signInWithCustomToken(__initial_auth_token);
+                    } else {
+                        await auth.signInAnonymously();
+                    }
+
+                    auth.onAuthStateChanged((usr) => {
+                        if (usr) {
+                            state.user = usr;
+                            state.isFirebaseActive = true;
+                            document.getElementById('db-info-bar').classList.remove('hidden');
+                            document.getElementById('db-uid').textContent = usr.uid;
+                            subscribeCloudData();
+                        } else {
+                            loadLocalFallback();
+                        }
+                    });
+                } else {
+                    loadLocalFallback();
+                }
+            } catch (err) {
+                console.warn("Firebase Auth gagal, beralih ke localStorage:", err);
+                loadLocalFallback();
+            }
+        };
+
+        // Fallback Local Storage
+        const loadLocalFallback = () => {
+            state.isFirebaseActive = false;
+            // Load Templates
+            const savedTpl = localStorage.getItem(STORAGE_KEYS.TEMPLATES);
+            state.templates = savedTpl ? JSON.parse(savedTpl) : [...DEFAULT_TEMPLATES];
+            
+            // Load Hashtags
+            const savedTags = localStorage.getItem(STORAGE_KEYS.HASHTAGS);
+            state.hashtags = savedTags ? JSON.parse(savedTags) : [...DEFAULT_HASHTAGS];
+            state.selectedHashtags = [...state.hashtags];
+
+            // Load History
+            const savedHist = localStorage.getItem(STORAGE_KEYS.HISTORY);
+            state.history = savedHist ? JSON.parse(savedHist) : [];
+
+            renderApp();
+        };
+
+        const subscribeCloudData = () => {
+            const userId = state.user.uid;
+            
+            // Templates Listener
+            db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('templates')
+              .onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    DEFAULT_TEMPLATES.forEach(async (tpl) => {
+                        await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('templates').doc(tpl.id).set(tpl);
+                    });
+                } else {
+                    state.templates = [];
+                    snapshot.forEach(doc => {
+                        state.templates.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderTemplates();
+                    triggerFieldUpdate();
+                }
+              }, (err) => console.error("Cloud templates error:", err));
+
+            // Hashtags Listener
+            db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('hashtags')
+              .onSnapshot((snapshot) => {
+                if (snapshot.empty) {
+                    DEFAULT_HASHTAGS.forEach(async (tag) => {
+                        const cleanId = tag.replace('#', '');
+                        await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('hashtags').doc(cleanId).set({ name: tag });
+                    });
+                } else {
+                    state.hashtags = [];
+                    snapshot.forEach(doc => {
+                        state.hashtags.push(doc.data().name);
+                    });
+                    renderHashtags();
+                }
+              }, (err) => console.error("Cloud hashtags error:", err));
+
+            // History Listener
+            db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('history')
+              .onSnapshot((snapshot) => {
+                state.history = [];
+                snapshot.forEach(doc => {
+                    state.history.push({ id: doc.id, ...doc.data() });
+                });
+                state.history.sort((a, b) => b.createdAt - a.createdAt);
+                renderHistory();
+              }, (err) => console.error("Cloud history error:", err));
+        };
+
+        // --- Merender Semua Komponen UI ---
+        const renderApp = () => {
+            renderTemplates();
+            renderHashtags();
+            triggerFieldUpdate();
+            renderHistory();
+            lucide.createIcons();
+        };
+
+        // Toast Helper
+        const showToast = (message, type = 'success') => {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastText = document.getElementById('toast-text');
+
+            toastText.textContent = message;
+            toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-xl text-white transform transition-all duration-300 translate-y-0 opacity-100 ${
+                type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
+            }`;
+
+            toastIcon.innerHTML = type === 'error' 
+                ? `<i data-lucide="alert-circle" class="w-5 h-5"></i>` 
+                : `<i data-lucide="check" class="w-5 h-5"></i>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-xl text-white transform translate-y-20 opacity-0 transition-all duration-300";
+            }, 3000);
+        };
+
+        // Render Templates List
+        const renderTemplates = () => {
+            const listContainer = document.getElementById('template-list');
+            listContainer.innerHTML = '';
+
+            state.templates.forEach(tpl => {
+                const isActive = tpl.id === state.activeTemplateId;
+                const activeClasses = isActive 
+                    ? 'bg-emerald-50/70 border-emerald-500/80 dark:bg-emerald-950/20 dark:border-emerald-500/80' 
+                    : 'bg-stone-50/50 hover:bg-stone-100/50 border-stone-200 dark:bg-stone-900/30 dark:border-stone-800 dark:hover:bg-stone-800/50';
+
+                const div = document.createElement('div');
+                div.className = `group relative flex items-center justify-between p-2.5 rounded-xl border text-left cursor-pointer transition-all duration-200 ${activeClasses}`;
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0 pr-6">
+                        <p class="text-xs font-bold truncate ${isActive ? 'text-emerald-800 dark:text-emerald-300' : 'text-stone-700 dark:text-stone-300'}">
+                            ${tpl.name}
+                        </p>
+                    </div>
+                    <div class="absolute right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        ${!tpl.isDefault ? `
+                            <button class="btn-edit-tpl p-1 hover:text-emerald-600 text-stone-400 hover:bg-white dark:hover:bg-stone-800 rounded transition-colors" data-id="${tpl.id}">
+                                <i data-lucide="edit" class="w-3 h-3"></i>
+                            </button>
+                            <button class="btn-delete-tpl p-1 hover:text-rose-600 text-stone-400 hover:bg-white dark:hover:bg-stone-800 rounded transition-colors" data-id="${tpl.id}">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+
+                div.addEventListener('click', () => {
+                    state.activeTemplateId = tpl.id;
+                    renderTemplates();
+                    triggerFieldUpdate();
+                });
+
+                // Handler edit
+                const editBtn = div.querySelector('.btn-edit-tpl');
+                if (editBtn) {
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openTemplateModal(tpl);
+                    });
+                }
+
+                // Handler delete (Diganti ke dialog konfirmasi kustom)
+                const deleteBtn = div.querySelector('.btn-delete-tpl');
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        showConfirm(
+                            'Hapus Template',
+                            `Apakah Anda yakin ingin menghapus template "${tpl.name}" secara permanen?`,
+                            async () => {
+                                await deleteTemplate(tpl.id);
+                            }
+                        );
+                    });
+                }
+
+                listContainer.appendChild(div);
+            });
+            lucide.createIcons();
+        };
+
+        // --- STREAMING_CHUNK: Logika Deteksi Variabel Placeholder ---
+        const parsePlaceholders = (text) => {
+            if (!text) return [];
+            const regex = /\{\{([^}]+)\}\}/g;
+            const matches = [];
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const key = match[1].trim();
+                if (!matches.includes(key)) {
+                    matches.push(key);
+                }
+            }
+            return matches;
+        };
+
+        const triggerFieldUpdate = () => {
+            const template = state.templates.find(t => t.id === state.activeTemplateId);
+            if (!template) return;
+
+            const placeholders = parsePlaceholders(template.content);
+            const nextInputs = {};
+
+            placeholders.forEach(ph => {
+                if (ph === 'menu') {
+                    nextInputs[ph] = state.formInputs['menu'] || ['Nasi Putih', 'Sup Bakso Ayam', 'Tempe Orek', 'Semangka Kuning', 'Susu Sekolah'];
+                } else if (ph !== 'hashtag') {
+                    nextInputs[ph] = state.formInputs[ph] || FIELD_DEFAULTS[ph] || '';
+                }
+            });
+
+            state.formInputs = nextInputs;
+            renderFormFields();
+            updateCompiledCaption();
+        };
+
+        // Render input dinamis
+        const renderFormFields = () => {
+            const container = document.getElementById('dynamic-form-fields');
+            container.innerHTML = '';
+
+            const keys = Object.keys(state.formInputs);
+            if (keys.length === 0) {
+                container.innerHTML = `<p class="text-center py-6 text-xs text-stone-400 dark:text-stone-500">Tidak ada placeholder dinamis yang terdeteksi.</p>`;
+                return;
+            }
+
+            keys.forEach(key => {
+                if (key === 'menu') {
+                    const div = document.createElement('div');
+                    div.className = "space-y-2 p-3 bg-stone-50/50 dark:bg-stone-950/20 rounded-xl border border-stone-100 dark:border-stone-800";
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <label class="text-[10px] font-extrabold text-stone-700 dark:text-stone-300 uppercase tracking-wider flex items-center gap-1">
+                                <span>🍱</span> Daftar Menu Makanan
+                            </label>
+                            <button type="button" id="btn-add-menu-item" class="flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 transition-colors">
+                                <i data-lucide="plus" class="w-3 h-3"></i> Tambah
+                            </button>
+                        </div>
+                        <div id="menu-items-list" class="space-y-1.5 max-h-[140px] overflow-y-auto pr-1"></div>
+                    `;
+
+                    container.appendChild(div);
+                    renderMenuItems();
+                    return;
+                }
+
+                const isTextArea = ['kutipan', 'tips_kesehatan', 'fakta_kesehatan'].includes(key);
+                const val = state.formInputs[key];
+
+                const fieldDiv = document.createElement('div');
+                fieldDiv.className = "flex flex-col gap-1";
+                fieldDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <label class="text-[10px] font-extrabold text-stone-700 dark:text-stone-300 uppercase tracking-wider">${key.replace('_', ' ')}</label>
+                        ${FIELD_DEFAULTS[key] ? `
+                            <button type="button" class="btn-reset-field text-[9px] text-emerald-600 dark:text-emerald-400 hover:underline capitalize font-semibold" data-key="${key}">Ganti ke Bawaan</button>
+                        ` : ''}
+                    </div>
+                    ${isTextArea ? `
+                        <textarea rows="2" class="input-dynamic text-xs px-2.5 py-1.5 bg-stone-50/50 dark:bg-stone-950/20 border border-stone-200 dark:border-stone-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 w-full resize-none font-sans" data-key="${key}">${val}</textarea>
+                    ` : `
+                        <input type="text" value="${val}" class="input-dynamic text-xs px-2.5 py-1.5 bg-stone-50/50 dark:bg-stone-950/20 border border-stone-200 dark:border-stone-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 w-full font-sans" data-key="${key}">
+                    `}
+                `;
+
+                // Handle reset field
+                const resetBtn = fieldDiv.querySelector('.btn-reset-field');
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', () => {
+                        state.formInputs[key] = FIELD_DEFAULTS[key];
+                        renderFormFields();
+                        updateCompiledCaption();
+                    });
+                }
+
+                // Handle input change
+                const inputEl = fieldDiv.querySelector('.input-dynamic');
+                inputEl.addEventListener('input', (e) => {
+                    state.formInputs[key] = e.target.value;
+                    updateCompiledCaption();
+                });
+
+                container.appendChild(fieldDiv);
+            });
+            lucide.createIcons();
+        };
+
+        // Render array list menu
+        const renderMenuItems = () => {
+            const list = document.getElementById('menu-items-list');
+            list.innerHTML = '';
+
+            const menus = state.formInputs['menu'] || [];
+            menus.forEach((item, idx) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = "flex items-center gap-1.5";
+                itemDiv.innerHTML = `
+                    <span class="text-[10px] font-bold text-stone-400 dark:text-stone-600 w-3">${idx + 1}.</span>
+                    <input type="text" value="${item}" placeholder="Contoh: Sup Bakso Ayam" class="menu-item-input flex-1 text-xs px-2.5 py-1.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500">
+                    <button type="button" class="btn-remove-menu p-1 text-stone-400 hover:text-rose-500 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-lg transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+
+                // Change event
+                itemDiv.querySelector('.menu-item-input').addEventListener('input', (e) => {
+                    state.formInputs['menu'][idx] = e.target.value;
+                    updateCompiledCaption();
+                });
+
+                // Remove event
+                itemDiv.querySelector('.btn-remove-menu').addEventListener('click', () => {
+                    if (state.formInputs['menu'].length <= 1) {
+                        state.formInputs['menu'][0] = '';
+                    } else {
+                        state.formInputs['menu'].splice(idx, 1);
+                    }
+                    renderMenuItems();
+                    updateCompiledCaption();
+                });
+
+                list.appendChild(itemDiv);
+            });
+
+            lucide.createIcons();
+        };
+
+        // --- STREAMING_CHUNK: Penyusunan Caption & Modul Real-Time Preview ---
+        const compileCaption = () => {
+            const template = state.templates.find(t => t.id === state.activeTemplateId);
+            if (!template) return '';
+
+            let compiled = template.content;
+            compiled = compiled.replace(/\[HOOK\]/gi, '');
+
+            Object.keys(state.formInputs).forEach(key => {
+                const placeholderStr = `{{${key}}}`;
+                let value = state.formInputs[key];
+
+                if (key === 'menu') {
+                    if (Array.isArray(value)) {
+                        const validItems = value.filter(item => item.trim() !== '');
+                        value = validItems.map(item => `  🍱 ${item}`).join('\n');
+                    } else {
+                        value = '';
+                    }
+                }
+
+                compiled = compiled.replaceAll(placeholderStr, value || `[Isi ${key.replace('_', ' ').toUpperCase()}]`);
+            });
+
+            const hashtagStr = state.selectedHashtags.join(' ');
+            compiled = compiled.replaceAll('{{hashtag}}', hashtagStr || '[Pilih Hashtag]');
+
+            return compiled;
+        };
+
+        const updateCompiledCaption = () => {
+            const compiled = compileCaption();
+
+            // Set content dynamically in previews
+            document.getElementById('preview-text-instagram').textContent = compiled;
+            document.getElementById('preview-text-tiktok').textContent = compiled;
+            document.getElementById('preview-text-facebook').textContent = compiled;
+
+            // Update mini canvas menu on mockup
+            const menuInput = state.formInputs['menu'];
+            document.getElementById('ig-canvas-menu').textContent = (menuInput && Array.isArray(menuInput))
+                ? menuInput.filter(Boolean).join(', ')
+                : 'Nutrisi Lengkap Generasi Emas';
+
+            // Character Limit
+            document.getElementById('char-count').textContent = compiled.length.toLocaleString('id-ID');
+            let maxLimit = 2200;
+            if (state.activePlatform === 'tiktok') maxLimit = 4000;
+            else if (state.activePlatform === 'facebook') maxLimit = 63206;
+            document.getElementById('char-max').textContent = maxLimit.toLocaleString('id-ID');
+
+            runQualityAudit(compiled);
+        };
+
+        // Switch Platform Tabs
+        const setupPlatformTabs = () => {
+            const tabs = {
+                instagram: document.getElementById('btn-platform-instagram'),
+                tiktok: document.getElementById('btn-platform-tiktok'),
+                facebook: document.getElementById('btn-platform-facebook')
+            };
+
+            const mockups = {
+                instagram: document.getElementById('mockup-instagram'),
+                tiktok: document.getElementById('mockup-tiktok'),
+                facebook: document.getElementById('mockup-facebook')
+            };
+
+            const selectPlatform = (platform) => {
+                state.activePlatform = platform;
+                
+                // Style Active Tab
+                Object.keys(tabs).forEach(p => {
+                    const tab = tabs[p];
+                    if (p === platform) {
+                        tab.className = "flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-stone-800 shadow-sm " + 
+                            (p === 'instagram' ? 'text-pink-600 dark:text-pink-400' : p === 'tiktok' ? 'text-slate-900 dark:text-white' : 'text-blue-600 dark:text-blue-400');
+                        mockups[p].classList.remove('hidden');
+                    } else {
+                        tab.className = "flex items-center justify-center gap-1 py-1.5 rounded-lg text-xs font-bold transition-all text-stone-500 hover:text-stone-800 dark:hover:text-stone-300";
+                        mockups[p].classList.add('hidden');
+                    }
+                });
+
+                updateCompiledCaption();
+            };
+
+            tabs.instagram.addEventListener('click', () => selectPlatform('instagram'));
+            tabs.tiktok.addEventListener('click', () => selectPlatform('tiktok'));
+            tabs.facebook.addEventListener('click', () => selectPlatform('facebook'));
+        };
+
+        // --- STREAMING_CHUNK: Audit Kualitas Formula 17-Point ---
+        const runQualityAudit = (text) => {
+            const items = [];
+            let score = 0;
+
+            if (!text) {
+                document.getElementById('score-val').textContent = '0';
+                document.getElementById('score-bar').style.width = '0%';
+                document.getElementById('audit-checklist-items').innerHTML = `<p class="text-xs text-stone-400">Isi form untuk meluncurkan Quality Audit otomatis.</p>`;
+                return;
+            }
+
+            // 1. Hook Check
+            const lines = text.split('\n').filter(l => l.trim().length > 0);
+            const firstLine = lines[0] || '';
+            const hasHookEmoji = /[\uD800-\uDFFF\u2600-\u27BF]/g.test(firstLine);
+            const hasStrongWords = /(tahukah|penting|gizi|perhatian|awas|gratis|perlu|rahasia|tips|sehat|bagaimana|mengapa)/i.test(firstLine);
+            const passedHook = hasHookEmoji || hasStrongWords;
+            items.push({
+                id: 'hook',
+                label: 'Hook & Kalimat Pembuka',
+                passed: passedHook,
+                desc: passedHook 
+                    ? 'Bagus! Kalimat pertama memikat perhatian (mengandung emoji atau kata kunci persuasif).' 
+                    : 'Saran: Pasang kata pancingan pembuka seperti "Tahukah Kamu?" atau emoji kuat di baris pertama.'
+            });
+            if (passedHook) score += 20;
+
+            // 2. Readability Check
+            const blankLinesCount = text.split('\n').filter(l => l.trim().length === 0).length;
+            const passedReadability = lines.length > 3 && blankLinesCount >= 2;
+            items.push({
+                id: 'readability',
+                label: 'Struktur & Keterbacaan',
+                passed: passedReadability,
+                desc: passedReadability 
+                    ? 'Sempurna! Teks rapi dan terbagi atas beberapa paragraf pendek dengan jarak spasi kosong.' 
+                    : 'Saran: Hindari dinding teks. Pecah paragraf setiap 2-3 kalimat dengan spasi baris kosong.'
+            });
+            if (passedReadability) score += 20;
+
+            // 3. CTA Check
+            const hasCTA = /(klik|komen|bagikan|save|simpan|share|follow|kunjungi|hubungi|daftar|pendapat|tanya)/i.test(text);
+            items.push({
+                id: 'cta',
+                label: 'Call To Action (CTA)',
+                passed: hasCTA,
+                desc: hasCTA 
+                    ? 'Bagus! Ada ajakan bertindak yang jelas di bagian akhir caption.' 
+                    : 'Saran: Berikan aksi konkrit seperti "Silakan bagikan postingan ini!" atau "Komen di bawah!"'
+            });
+            if (hasCTA) score += 15;
+
+            // 4. Credibility & Value
+            const hasData = /([0-9]+|persen|%|B2SA|pedoman|investasi|yayasan|sekolah|porsi)/i.test(text);
+            items.push({
+                id: 'value',
+                label: 'Kredibilitas Data & Nilai Informasi',
+                passed: hasData,
+                desc: hasData 
+                    ? 'Sangat baik! Caption Anda menyertakan data konkret, standar ilmiah, atau rujukan kredibel.' 
+                    : 'Saran: Masukkan rujukan resmi, angka konkret, atau standar gizi (B2SA) untuk memperkuat legitimasi.'
+            });
+            if (hasData) score += 15;
+
+            // 5. Hashtag Quality Control
+            const hashtagCount = (text.match(/#[a-zA-Z0-9_]+/g) || []).length;
+            const isHashtagOptimal = hashtagCount >= 3 && hashtagCount <= 8;
+            items.push({
+                id: 'hashtag_opt',
+                label: 'Optimalisasi Hashtag (3-8)',
+                passed: isHashtagOptimal,
+                desc: isHashtagOptimal 
+                    ? `Sempurna! Ada ${hashtagCount} hashtag terpasang. Tepat sasaran untuk optimalisasi SEO.` 
+                    : `Saran: Pasang kisaran 3 hingga 8 hashtag berkualitas (saat ini terdeteksi ${hashtagCount}).`
+            });
+            if (isHashtagOptimal) score += 15;
+
+            // 6. Platform Suitability
+            const textLength = text.length;
+            let isLengthOptimal = false;
+            let lengthDesc = '';
+
+            if (state.activePlatform === 'instagram') {
+                isLengthOptimal = textLength >= 300 && textLength <= 2000;
+                lengthDesc = isLengthOptimal 
+                    ? 'Panjang optimal untuk bercerita di Instagram (300 - 2000 karakter).' 
+                    : 'Untuk Instagram, usahakan caption berkisar 300-2000 karakter guna menaikkan dwell-time audiens.';
+            } else if (state.activePlatform === 'tiktok') {
+                isLengthOptimal = textLength <= 800;
+                lengthDesc = isLengthOptimal 
+                    ? 'Panjang deskripsi ringkas dan padat optimal untuk SEO TikTok.' 
+                    : 'Untuk TikTok, deskripsi padat < 800 karakter bekerja paling baik untuk pencarian algoritma.';
+            } else {
+                isLengthOptimal = textLength >= 200 && textLength <= 1500;
+                lengthDesc = isLengthOptimal 
+                    ? 'Keterbacaan yang ideal untuk beranda Facebook (200 - 1500 karakter).' 
+                    : 'Facebook bekerja prima dengan caption di kisaran 200-1500 karakter bersama link rujukan langsung.';
+            }
+            items.push({
+                id: 'length',
+                label: `Kesesuaian Platform (${state.activePlatform.toUpperCase()})`,
+                passed: isLengthOptimal,
+                desc: lengthDesc
+            });
+            if (isLengthOptimal) score += 15;
+
+            // Render Gauge Score
+            document.getElementById('score-val').textContent = score;
+            const scoreBar = document.getElementById('score-bar');
+            scoreBar.style.width = `${score}%`;
+
+            const scoreDesc = document.getElementById('score-desc');
+            if (score === 100) scoreDesc.textContent = "Luar biasa! Caption sudah memenuhi semua rumus interaksi terbaik!";
+            else if (score >= 70) scoreDesc.textContent = "Caption sangat kokoh. Sempurnakan indikator berlabel bantuan untuk hasil mutlak!";
+            else scoreDesc.textContent = "Mari benahi kualitas draf Anda dengan rekomendasi checklist audit di bawah!";
+
+            // Render Checklist Items
+            const checklistContainer = document.getElementById('audit-checklist-items');
+            checklistContainer.innerHTML = '';
+            items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `p-3 rounded-xl border text-xs flex gap-2.5 items-start transition-colors ${
+                    item.passed 
+                        ? 'bg-emerald-50/30 border-emerald-100 dark:bg-emerald-950/10 dark:border-emerald-900/40' 
+                        : 'bg-stone-50 border-stone-200 dark:bg-stone-900/40 dark:border-stone-800'
+                }`;
+                itemDiv.innerHTML = `
+                    <div class="mt-0.5 flex-shrink-0">
+                        ${item.passed 
+                            ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>`
+                            : `<i data-lucide="help-circle" class="w-4 h-4 text-stone-400 dark:text-stone-500"></i>`
+                        }
+                    </div>
+                    <div>
+                        <p class="font-bold ${item.passed ? 'text-emerald-800 dark:text-emerald-300' : 'text-stone-600 dark:text-stone-400'}">
+                            ${item.label}
+                        </p>
+                        <p class="text-[10px] text-stone-500 dark:text-stone-400 leading-normal mt-0.5">
+                            ${item.desc}
+                        </p>
+                    </div>
+                `;
+                checklistContainer.appendChild(itemDiv);
+            });
+            lucide.createIcons();
+        };
+
+        // --- STREAMING_CHUNK: Modul Asisten AI (Gemini 3-Flash) ---
+        const handleAiOptimization = async () => {
+            const currentCaption = compileCaption();
+            if (!currentCaption) {
+                showToast('Isi form/draf caption terlebih dahulu!', 'error');
+                return;
+            }
+
+            state.aiLoading = true;
+            const btnText = document.getElementById('ai-btn-text');
+            const customPrompt = document.getElementById('ai-custom-prompt').value;
+            btnText.textContent = "AI Sedang Meramu Caption...";
+            document.getElementById('btn-ai-optimize').disabled = true;
+
+            try {
+                const apiKey = ""; // Canvas runtime handles authorization key insertion
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const systemPrompt = `Anda adalah Copywriter Media Sosial Profesional Indonesia terpercaya. Tugas Anda merombak draf caption agar pas dengan formula standard interaksi terbaik (Hook -> Context -> Value -> CTA -> Hashtag). Buat tulisan sangat persuasif, humanis, berjarak paragraf pendek yang lega dibaca, bebas kesalahan ketik (typo), dan pertahankan variabel isian asli. Jawablah langsung draf tulisan yang sudah rapi tanpa pembuka tambahan.`;
+                const userQuery = `Optimasi caption ini untuk media ${state.activePlatform.toUpperCase()}.\n\nCAPTION SEKARANG:\n${currentCaption}\n\nCATATAN KHUSUS:\n${customPrompt || 'Tingkatkan hook pembuka agar magnetis, dan rapikan CTA di penutup.'}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const textOutput = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (textOutput) {
+                    const newId = `tpl-ai-${Date.now()}`;
+                    const optTpl = {
+                        id: newId,
+                        name: `✨ AI Optimized (${state.templates.find(t => t.id === state.activeTemplateId)?.name || 'Custom'})`,
+                        content: textOutput,
+                        isDefault: false
+                    };
+
+                    await saveTemplate(optTpl);
+                    state.activeTemplateId = newId;
+                    
+                    // Switch to audit tab
+                    document.getElementById('tab-audit').click();
+                    showToast('AI Berhasil merestrukturisasi draf Anda menjadi template baru!');
+                } else {
+                    showToast('Gagal memproses keluaran AI.', 'error');
+                }
+            } catch (err) {
+                console.error("AI Error:", err);
+                showToast('Gagal terhubung dengan layanan AI.', 'error');
+            } finally {
+                state.aiLoading = false;
+                btnText.textContent = "Mulai Optimasi AI Sekarang";
+                document.getElementById('btn-ai-optimize').disabled = false;
+            }
+        };
+
+        // --- STREAMING_CHUNK: Menyimpan Template baru ---
+        const saveTemplate = async (tpl) => {
+            if (state.isFirebaseActive) {
+                const userId = state.user.uid;
+                await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('templates').doc(tpl.id).set(tpl);
+            } else {
+                state.templates.push(tpl);
+                localStorage.setItem(STORAGE_KEYS.TEMPLATES, JSON.stringify(state.templates));
+                renderTemplates();
+                triggerFieldUpdate();
+            }
+        };
+
+        const deleteTemplate = async (id) => {
+            if (state.isFirebaseActive) {
+                const userId = state.user.uid;
+                await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('templates').doc(id).delete();
+            } else {
+                state.templates = state.templates.filter(t => t.id !== id);
+                localStorage.setItem(STORAGE_KEYS.TEMPLATES, JSON.stringify(state.templates));
+                if (state.activeTemplateId === id && state.templates.length > 0) {
+                    state.activeTemplateId = state.templates[0].id;
+                }
+                renderTemplates();
+                triggerFieldUpdate();
+            }
+            showToast('Template berhasil dihapus.');
+        };
+
+        // --- STREAMING_CHUNK: Kelola Pustaka Hashtag Global ---
+        const renderHashtags = () => {
+            // Render on Form Selector Box
+            const selectorBox = document.getElementById('hashtag-selector-box');
+            selectorBox.innerHTML = '';
+            
+            state.hashtags.forEach(tag => {
+                const isSelected = state.selectedHashtags.includes(tag);
+                const activeClasses = isSelected 
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm shadow-emerald-500/20' 
+                    : 'bg-stone-100 dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700';
+
+                const span = document.createElement('span');
+                span.className = `text-[10px] px-2 py-0.5 rounded-full cursor-pointer select-none transition-all duration-150 border font-medium ${activeClasses}`;
+                span.textContent = tag;
+                span.addEventListener('click', () => {
+                    if (state.selectedHashtags.includes(tag)) {
+                        state.selectedHashtags = state.selectedHashtags.filter(h => h !== tag);
+                    } else {
+                        state.selectedHashtags.push(tag);
+                    }
+                    renderHashtags();
+                    updateCompiledCaption();
+                });
+                selectorBox.appendChild(span);
+            });
+
+            // Render on Manage Modal
+            const manageList = document.getElementById('hashtag-manage-list');
+            manageList.innerHTML = '';
+            
+            state.hashtags.forEach(tag => {
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-center py-1.5 px-3 bg-stone-50 dark:bg-stone-950 rounded-lg border border-stone-100 dark:border-stone-900";
+                row.innerHTML = `
+                    <span class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">${tag}</span>
+                    <button type="button" class="btn-delete-tag p-1 hover:text-rose-500 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 rounded transition-colors">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                row.querySelector('.btn-delete-tag').addEventListener('click', async () => {
+                    await removeHashtag(tag);
+                });
+                manageList.appendChild(row);
+            });
+            lucide.createIcons();
+        };
+
+        const addHashtag = async (tag) => {
+            let formatted = tag.trim();
+            if (!formatted) return;
+            if (!formatted.startsWith('#')) formatted = '#' + formatted;
+
+            if (state.hashtags.includes(formatted)) {
+                showToast('Hashtag sudah terdaftar di pustaka!', 'error');
+                return;
+            }
+
+            if (state.isFirebaseActive) {
+                const userId = state.user.uid;
+                const cleanId = formatted.replace('#', '');
+                await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('hashtags').doc(cleanId).set({ name: formatted });
+            } else {
+                state.hashtags.push(formatted);
+                state.selectedHashtags.push(formatted);
+                localStorage.setItem(STORAGE_KEYS.HASHTAGS, JSON.stringify(state.hashtags));
+                renderHashtags();
+                updateCompiledCaption();
+            }
+            showToast('Hashtag baru terdaftar!');
+        };
+
+        const removeHashtag = async (tag) => {
+            if (state.isFirebaseActive) {
+                const userId = state.user.uid;
+                const cleanId = tag.replace('#', '');
+                await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('hashtags').doc(cleanId).delete();
+            } else {
+                state.hashtags = state.hashtags.filter(h => h !== tag);
+                state.selectedHashtags = state.selectedHashtags.filter(h => h !== tag);
+                localStorage.setItem(STORAGE_KEYS.HASHTAGS, JSON.stringify(state.hashtags));
+                renderHashtags();
+                updateCompiledCaption();
+            }
+            showToast('Hashtag dihapus.');
+        };
+
+        // --- STREAMING_CHUNK: Kelola Riwayat Caption ---
+        const renderHistory = () => {
+            const container = document.getElementById('history-container');
+            container.innerHTML = '';
+
+            const clearBtn = document.getElementById('btn-clear-history');
+            if (state.history.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-stone-400 dark:text-stone-500 py-4 gap-0.5">
+                        <i data-lucide="history" class="stroke-1 w-6 h-6"></i>
+                        <p class="text-[10px]">Belum ada riwayat pembuatan.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            state.history.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = "p-2 bg-stone-50/50 hover:bg-stone-100/50 dark:bg-stone-950/20 dark:hover:bg-stone-800/40 rounded-lg border border-stone-200/50 dark:border-stone-800/50 cursor-pointer transition-all flex justify-between items-center gap-2";
+                div.title = "Klik untuk memuat ulang data";
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1">
+                          <span class="text-[9px] px-1 bg-stone-200 dark:bg-stone-800 rounded font-extrabold uppercase text-stone-600 dark:text-stone-400">
+                            ${entry.platform || 'ig'}
+                          </span>
+                          <p class="text-[10px] font-bold text-stone-700 dark:text-stone-300 truncate">
+                            ${entry.templateName}
+                          </p>
+                        </div>
+                        <p class="text-[10px] text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                          "${(entry.compiledText || '').substring(0, 45)}..."
+                        </p>
+                    </div>
+                    <button class="btn-delete-history p-1 text-stone-400 hover:text-rose-600 hover:bg-white dark:hover:bg-stone-800 rounded transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+
+                div.addEventListener('click', () => {
+                    state.activeTemplateId = entry.templateId;
+                    state.formInputs = { ...entry.inputs };
+                    state.selectedHashtags = [...entry.hashtags];
+                    if (entry.platform) {
+                        state.activePlatform = entry.platform;
+                        document.getElementById(`btn-platform-${entry.platform}`).click();
+                    }
+                    renderTemplates();
+                    renderFormFields();
+                    renderHashtags();
+                    updateCompiledCaption();
+                    showToast('Riwayat berhasil dimuat ulang ke workspace!');
+                });
+
+                div.querySelector('.btn-delete-history').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showConfirm(
+                        'Hapus Riwayat',
+                        'Apakah Anda yakin ingin menghapus catatan riwayat ini?',
+                        async () => {
+                            await deleteHistoryEntry(entry.id);
+                        }
+                    );
+                });
+
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        };
+
+        const saveToHistory = async () => {
+            const template = state.templates.find(t => t.id === state.activeTemplateId);
+            if (!template) return;
+
+            const compiledText = compileCaption();
+            if (state.history.length > 0 && state.history[0].compiledText === compiledText) {
+                return; // Hindari duplikasi beruntun
+            }
+
+            const entry = {
+                timestamp: new Date().toLocaleString('id-ID', { hour12: false }),
+                createdAt: Date.now(),
+                templateId: state.activeTemplateId,
+                templateName: template.name,
+                platform: state.activePlatform,
+                inputs: { ...state.formInputs },
+                hashtags: [...state.selectedHashtags],
+                compiledText: compiledText
+            };
+
+            if (state.isFirebaseActive) {
+                const userId = state.user.uid;
+                await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('history').add(entry);
+            } else {
+                entry.id = `hist-${Date.now()}`;
+                state.history.unshift(entry);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+                renderHistory();
+            }
+        };
+
+        const deleteHistoryEntry = async (id) => {
+            if (state.isFirebaseActive) {
+                const userId = state.user.uid;
+                await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('history').doc(id).delete();
+            } else {
+                state.history = state.history.filter(h => h.id !== id);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+                renderHistory();
+            }
+            showToast('Satu riwayat terhapus.');
+        };
+
+        const clearAllHistory = async () => {
+            showConfirm(
+                'Kosongkan Riwayat',
+                'Apakah Anda yakin ingin menghapus seluruh riwayat dari cloud/local secara permanen?',
+                async () => {
+                    if (state.isFirebaseActive) {
+                        const userId = state.user.uid;
+                        for (const entry of state.history) {
+                            await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('history').doc(entry.id).delete();
+                        }
+                    } else {
+                        state.history = [];
+                        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify([]));
+                        renderHistory();
+                    }
+                    showToast('Seluruh riwayat berhasil dibersihkan.');
+                },
+                'Kosongkan Semua'
+            );
+        };
+
+        // --- STREAMING_CHUNK: Pengaturan Modal Dialogs & Ekspor Data ---
+        const setupModalEvents = () => {
+            // Template Modal
+            const templateModal = document.getElementById('modal-template');
+            document.getElementById('btn-new-template').addEventListener('click', () => {
+                state.editingTemplate = null;
+                document.getElementById('modal-template-title').textContent = "Buat Template Baru";
+                document.getElementById('new-template-name').value = '';
+                document.getElementById('new-template-content').value = '';
+                templateModal.classList.remove('hidden');
+            });
+
+            const openTemplateModal = (tpl) => {
+                state.editingTemplate = tpl;
+                document.getElementById('modal-template-title').textContent = "Edit Template";
+                document.getElementById('new-template-name').value = tpl.name;
+                document.getElementById('new-template-content').value = tpl.content;
+                templateModal.classList.remove('hidden');
+            };
+            window.openTemplateModal = openTemplateModal; // publish to global context
+
+            const closeTemplateModal = () => {
+                templateModal.classList.add('hidden');
+            };
+
+            document.getElementById('btn-close-template-modal').addEventListener('click', closeTemplateModal);
+            document.getElementById('btn-cancel-template').addEventListener('click', closeTemplateModal);
+
+            document.getElementById('form-template').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-template-name').value.trim();
+                const content = document.getElementById('new-template-content').value.trim();
+
+                if (!name || !content) return;
+
+                if (state.editingTemplate) {
+                    const updated = { ...state.editingTemplate, name, content };
+                    if (state.isFirebaseActive) {
+                        const userId = state.user.uid;
+                        await db.collection('artifacts').doc(appId).collection('users').doc(userId).collection('templates').doc(state.editingTemplate.id).set(updated);
+                    } else {
+                        state.templates = state.templates.map(t => t.id === state.editingTemplate.id ? updated : t);
+                        localStorage.setItem(STORAGE_KEYS.TEMPLATES, JSON.stringify(state.templates));
+                        renderTemplates();
+                        triggerFieldUpdate();
+                    }
+                    showToast('Template berhasil diperbarui!');
+                } else {
+                    const newId = `tpl-${Date.now()}`;
+                    const created = { id: newId, name, content, isDefault: false };
+                    await saveTemplate(created);
+                    state.activeTemplateId = newId;
+                    showToast('Template baru berhasil disimpan!');
+                }
+                closeTemplateModal();
+            });
+
+            // Hashtag Modal
+            const hashtagModal = document.getElementById('modal-hashtags');
+            document.getElementById('btn-manage-hashtags').addEventListener('click', () => {
+                renderHashtags();
+                hashtagModal.classList.remove('hidden');
+            });
+
+            const closeHashtagModal = () => {
+                hashtagModal.classList.add('hidden');
+            };
+            document.getElementById('btn-close-hashtag-modal').addEventListener('click', closeHashtagModal);
+            document.getElementById('btn-close-manage-hashtags').addEventListener('click', closeHashtagModal);
+
+            document.getElementById('form-add-hashtag').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('new-hashtag-input');
+                const val = input.value.trim();
+                if (val) {
+                    await addHashtag(val);
+                    input.value = '';
+                    renderHashtags();
+                }
+            });
+        };
+
+        // --- STREAMING_CHUNK: Utilitas Ekspor & Penyalin Teks ---
+        const setupActionButtons = () => {
+            // Copy to Clipboard (Fallback format support)
+            document.getElementById('btn-copy').addEventListener('click', () => {
+                const text = compileCaption();
+                if (!text) {
+                    showToast('Caption kosong, tidak ada yang dapat disalin!', 'error');
+                    return;
+                }
+                
+                // Gunakan cara manual execCommand demi keandalan di lingkungan sandbox iFrame
+                const el = document.createElement('textarea');
+                el.value = text;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+
+                showToast('Caption berhasil disalin ke Clipboard!');
+                saveToHistory();
+            });
+
+            // Download as Text (.txt)
+            document.getElementById('btn-download').addEventListener('click', () => {
+                const text = compileCaption();
+                if (!text) {
+                    showToast('Caption kosong, tidak ada yang dapat diunduh!', 'error');
+                    return;
+                }
+
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+
+                const template = state.templates.find(t => t.id === state.activeTemplateId);
+                const nameClean = template ? template.name.toLowerCase().replace(/[^a-z0-9]/g, '_') : 'sosmed';
+                link.download = `caption_${state.activePlatform}_${nameClean}.txt`;
+
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('File .txt berhasil diunduh!');
+                saveToHistory();
+            });
+
+            // Use Test Data
+            document.getElementById('btn-use-test-data').addEventListener('click', () => {
+                state.activeTemplateId = TEST_DATA.templateId;
+                state.formInputs = { ...TEST_DATA.fields };
+                state.selectedHashtags = [...TEST_DATA.hashtags];
+                
+                renderTemplates();
+                renderFormFields();
+                renderHashtags();
+                updateCompiledCaption();
+                showToast('Form berhasil diisi dengan Data Uji bermutu tinggi!');
+            });
+
+            // Clear All History Action
+            document.getElementById('btn-clear-history').addEventListener('click', clearAllHistory);
+        };
+
+        // --- STREAMING_CHUNK: Logika Pustaka Tab Menu & Tema Gelap/Terang ---
+        const setupTabsAndTheme = () => {
+            // Dark Mode
+            const savedDark = localStorage.getItem(STORAGE_KEYS.DARK_MODE) === 'true';
+            state.isDarkMode = savedDark;
+            const applyTheme = () => {
+                const icon = document.getElementById('theme-icon');
+                if (state.isDarkMode) {
+                    document.documentElement.classList.add('dark');
+                    icon.setAttribute('data-lucide', 'sun');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    icon.setAttribute('data-lucide', 'moon');
+                }
+                lucide.createIcons();
+            };
+            applyTheme();
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                state.isDarkMode = !state.isDarkMode;
+                localStorage.setItem(STORAGE_KEYS.DARK_MODE, String(state.isDarkMode));
+                applyTheme();
+            });
+
+            // Quality Audit & AI Tabs Switching
+            const tabAudit = document.getElementById('tab-audit');
+            const tabAi = document.getElementById('tab-ai');
+            const panelAudit = document.getElementById('panel-audit');
+            const panelAi = document.getElementById('panel-ai');
+
+            tabAudit.addEventListener('click', () => {
+                tabAudit.className = "flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-extrabold rounded-lg transition-colors bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400";
+                tabAi.className = "flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-extrabold rounded-lg transition-colors text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 relative";
+                panelAudit.classList.remove('hidden');
+                panelAi.classList.add('hidden');
+            });
+
+            tabAi.addEventListener('click', () => {
+                tabAi.className = "flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-extrabold rounded-lg transition-colors bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400";
+                tabAudit.className = "flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-extrabold rounded-lg transition-colors text-stone-400 hover:text-stone-600 dark:hover:text-stone-200";
+                panelAi.classList.remove('hidden');
+                panelAudit.classList.add('hidden');
+            });
+
+            // AI Optimize trigger button
+            document.getElementById('btn-ai-optimize').addEventListener('click', handleAiOptimization);
+        };
+
+        // --- STREAMING_CHUNK: Titik Masuk (Entry Point) Pemuatan Aplikasi ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupPlatformTabs();
+            setupModalEvents();
+            setupActionButtons();
+            setupTabsAndTheme();
+            await initFirebase();
+        });
+    </script>
+</body>
+</html>
